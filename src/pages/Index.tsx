@@ -4,6 +4,7 @@ import ValueStreams from "@/components/ValueStreams";
 import ArchitectureDiagrams from "@/components/ArchitectureDiagrams";
 import SecurityCompliance from "@/components/SecurityCompliance";
 import RoadmapPrinciples from "@/components/RoadmapPrinciples";
+import UnderwritingDeepDive from "@/components/UnderwritingDeepDive";
 
 const Index = () => {
   return (
@@ -13,6 +14,7 @@ const Index = () => {
         <Hero />
         <ValueStreams />
         <ArchitectureDiagrams />
+        <UnderwritingDeepDive />
         <SecurityCompliance />
         <RoadmapPrinciples />
       </main>
