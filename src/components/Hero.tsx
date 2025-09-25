@@ -1,6 +1,7 @@
 import { ArrowRight, Building2, Shield, Database, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "react-router-dom";
 
 const Hero = () => {
   const stats = [
@@ -34,10 +35,10 @@ const Hero = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-gradient-primary hover:shadow-elegant transition-all duration-300">
-              Explore Architecture
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
+              <Button size="lg" className="bg-gradient-primary hover:shadow-elegant transition-all duration-300">
+                <Link to="/lending-processes">Explore Lending Processes</Link>
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
             <Button variant="outline" size="lg" className="transition-all duration-300 hover:shadow-card">
               View Diagrams
             </Button>
