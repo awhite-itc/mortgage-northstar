@@ -1,8 +1,175 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Mermaid } from "@/components/ui/mermaid";
 
 const ArchitectureDiagrams = () => {
+  const capabilityMapChart = `
+flowchart TB
+  subgraph Acquisition
+    A1[Lead Management]
+    A2[Rate/Eligibility Engine]
+    A3[Pre-Qualification]
+  end
+  subgraph Origination
+    O1[Point of Sale POS]
+    O2[Loan Origination System LOS]
+    O3[Document Mgmt & eVault]
+    O4[Underwriting & Rules]
+    O5[Appraisal & Valuation]
+    O6[Closing & eClose]
+    O7[Post-Closing QC]
+  end
+  subgraph Secondary
+    S1[Pricing & Lock]
+    S2[Capital Markets/Hedging]
+    S3[Pooling & Delivery]
+    S4[MSR Mgmt]
+  end
+  subgraph Servicing
+    SV1[Servicing System of Record]
+    SV2[Payment & Escrow]
+    SV3[Customer Service/CRM]
+    SV4[Collections & Loss Mit]
+    SV5[Default/REO]
+    SV6[Investor & Reg Reporting]
+  end
+  subgraph "Enterprise Enablement"
+    E1[API Gateway]
+    E2[Event Mesh]
+    E3[Master & Reference Data]
+    E4[Data Platform/Lakehouse]
+    E5[ML/MLOps]
+    E6[Identity & Access]
+    E7[Observability]
+    E8[Security & Secrets]
+    E9[CI/CD & Dev Platform]
+  end
+  A1-->O1-->O2-->O6-->S3
+  S3-->SV1
+  O4-->S1
+  SV2-->SV6
+  E1---O1
+  E2---O2
+  E4---E5
+  E6---E1
+`;
+
+  const contextChart = `
+flowchart LR
+  Consumer[(Borrower)]
+  Broker[(Broker/Correspondent)]
+  Reg[(Regulators/GSEs)]
+  Servicer[(Subservicers/Trustees)]
+  Bank[(Banks/Custodians)]
+
+  POS[POS]
+  LOS[LOS]
+  SOR[Servicing SOR]
+  DP[Data Platform]
+  API[API Gateway]
+  EM[Event Mesh]
+
+  Consumer<-->|Web/Mobile|POS
+  Broker<-->|TPO Portal|POS
+  POS<-->|APIs|LOS
+  LOS<-->|Delivery|Reg
+  LOS<-->|Pricing/Locks|Bank
+  LOS-->|Pools|Reg
+  SOR<-->|Investor Reports|Reg
+  SOR<-->|Payments|Bank
+  API---POS
+  API---LOS
+  API---SOR
+  EM---LOS
+  EM---SOR
+  DP---LOS
+  DP---SOR
+`;
+
+  const dataChart = `
+flowchart TB
+  subgraph "Source Systems"
+    s1[POS]
+    s2[LOS]
+    s3[Servicing]
+    s4[CRM]
+    s5["External Data:<br/>Credit, AVM, Flood"]
+  end
+  subgraph Integration
+    q1[Change Data Capture]
+    q2[Event Bus]
+    q3[Batch/Files]
+  end
+  subgraph Lakehouse
+    l1["Ingest (Bronze)"]
+    l2["Validated (Silver)"]
+    l3["Curated (Gold)"]
+    md[Master Data Services]
+    cat[Data Catalog + Lineage]
+    gov[Data Governance/Quality]
+  end
+  subgraph Serve
+    sbi[BI/Reporting]
+    sft[Feature Store]
+    srt[Real-time Views]
+    sds[Secure Data Shares]
+  end
+
+  s1-->q1-->l1
+  s2-->q1
+  s3-->q2-->l1
+  s4-->q3-->l1
+  s5-->q3-->l1
+  l1-->l2-->l3
+  md---l2
+  cat---l1
+  gov---l2
+  l3-->sbi
+  l3-->sds
+  l2-->sft
+  l3-->srt
+`;
+
+  const deploymentChart = `
+flowchart TB
+  subgraph Network
+    igw[Internet Gateway]
+    alb[App Load Balancer]
+    nat[NAT]
+  end
+  subgraph "App Platform"
+    aks[K8s Cluster]
+    esb[Event Streaming]
+    api[API Gateway]
+    cicd[CI/CD]
+  end
+  subgraph "Data Platform"
+    lake[Object Store]
+    wh[Warehouse]
+    fs[Feature Store]
+    cat[Catalog]
+  end
+  subgraph Security
+    kms[KMS/Secrets]
+    siem[SIEM/SOAR]
+    iam[Identity]
+  end
+
+  igw-->alb-->aks
+  aks-->api
+  aks-->esb
+  esb-->lake
+  lake-->wh
+  wh-->fs
+  cat---wh
+  kms---aks
+  kms---lake
+  siem---aks
+  iam---api
+  cicd-->aks
+`;
+
   return (
     <section id="architecture" className="py-20 bg-secondary/20">
       <div className="container">
@@ -33,19 +200,8 @@ const ArchitectureDiagrams = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="bg-muted/50 rounded-lg p-8 min-h-[400px] flex items-center justify-center">
-                  <div className="text-center space-y-4">
-                    <div className="text-lg font-semibold text-foreground">Capability Map Diagram</div>
-                    <div className="text-sm text-muted-foreground max-w-md">
-                      Interactive diagram showing business to application alignment with build/buy decisions and system relationships across Acquisition, Origination, Secondary Market, Servicing, and Enterprise Enablement domains.
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="bg-primary/10 p-2 rounded">Lead Management</div>
-                      <div className="bg-primary/10 p-2 rounded">POS System</div>
-                      <div className="bg-primary/10 p-2 rounded">LOS System</div>
-                      <div className="bg-primary/10 p-2 rounded">Servicing SOR</div>
-                    </div>
-                  </div>
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <Mermaid chart={capabilityMapChart} className="w-full" />
                 </div>
               </CardContent>
             </Card>
@@ -63,18 +219,8 @@ const ArchitectureDiagrams = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="bg-muted/50 rounded-lg p-8 min-h-[400px] flex items-center justify-center">
-                  <div className="text-center space-y-4">
-                    <div className="text-lg font-semibold text-foreground">Enterprise Context Diagram</div>
-                    <div className="text-sm text-muted-foreground max-w-md">
-                      Shows external parties (Borrowers, Brokers, Regulators, Banks) and their interactions with core systems (POS, LOS, Servicing SOR) through APIs and data platforms.
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 text-xs">
-                      <div className="bg-accent/10 p-2 rounded">Borrower Portal</div>
-                      <div className="bg-accent/10 p-2 rounded">GSE Delivery</div>
-                      <div className="bg-accent/10 p-2 rounded">Bank Integration</div>
-                    </div>
-                  </div>
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <Mermaid chart={contextChart} className="w-full" />
                 </div>
               </CardContent>
             </Card>
@@ -92,19 +238,8 @@ const ArchitectureDiagrams = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="bg-muted/50 rounded-lg p-8 min-h-[400px] flex items-center justify-center">
-                  <div className="text-center space-y-4">
-                    <div className="text-lg font-semibold text-foreground">Data Reference Architecture</div>
-                    <div className="text-sm text-muted-foreground max-w-md">
-                      Lakehouse architecture with Bronze/Silver/Gold layers, featuring change data capture, event streaming, and master data services with governance and lineage tracking.
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="bg-secondary/20 p-2 rounded">Bronze Layer</div>
-                      <div className="bg-secondary/40 p-2 rounded">Silver Layer</div>
-                      <div className="bg-secondary/60 p-2 rounded">Gold Layer</div>
-                      <div className="bg-secondary/80 p-2 rounded">Feature Store</div>
-                    </div>
-                  </div>
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <Mermaid chart={dataChart} className="w-full" />
                 </div>
               </CardContent>
             </Card>
@@ -122,19 +257,8 @@ const ArchitectureDiagrams = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="bg-muted/50 rounded-lg p-8 min-h-[400px] flex items-center justify-center">
-                  <div className="text-center space-y-4">
-                    <div className="text-lg font-semibold text-foreground">Cloud Deployment Topology</div>
-                    <div className="text-sm text-muted-foreground max-w-md">
-                      Cloud-native architecture with Kubernetes clusters, event streaming, data platforms, and comprehensive security including KMS, SIEM, and identity management.
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="bg-destructive/10 p-2 rounded">K8s Platform</div>
-                      <div className="bg-destructive/10 p-2 rounded">Event Streaming</div>
-                      <div className="bg-destructive/10 p-2 rounded">Data Lake</div>
-                      <div className="bg-destructive/10 p-2 rounded">Security Layer</div>
-                    </div>
-                  </div>
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <Mermaid chart={deploymentChart} className="w-full" />
                 </div>
               </CardContent>
             </Card>
