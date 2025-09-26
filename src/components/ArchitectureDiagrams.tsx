@@ -1,9 +1,28 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Mermaid } from "@/components/ui/mermaid";
+import { ArrowRight, ArrowLeft } from "lucide-react";
+import { useState } from "react";
 
 const ArchitectureDiagrams = () => {
+  const [activeTab, setActiveTab] = useState("capability");
+  
+  const tabOrder = ["capability", "context", "data", "deployment"];
+  const currentIndex = tabOrder.indexOf(activeTab);
+  
+  const navigateNext = () => {
+    if (currentIndex < tabOrder.length - 1) {
+      setActiveTab(tabOrder[currentIndex + 1]);
+    }
+  };
+  
+  const navigatePrevious = () => {
+    if (currentIndex > 0) {
+      setActiveTab(tabOrder[currentIndex - 1]);
+    }
+  };
   const capabilityMapChart = `
 flowchart TB
   subgraph Acquisition
@@ -180,7 +199,7 @@ flowchart TB
           </p>
         </div>
 
-        <Tabs defaultValue="capability" className="space-y-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="capability">Capability Map</TabsTrigger>
             <TabsTrigger value="context">Context Diagram</TabsTrigger>
@@ -203,6 +222,20 @@ flowchart TB
                 <div className="bg-muted/50 rounded-lg p-4">
                   <Mermaid chart={capabilityMapChart} className="w-full" />
                 </div>
+                <div className="flex justify-between items-center mt-4">
+                  <div className="text-sm text-muted-foreground">
+                    High-level business capabilities and system alignment
+                  </div>
+                  <Button 
+                    onClick={navigateNext}
+                    variant="outline" 
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    View Context Diagram
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -221,6 +254,26 @@ flowchart TB
               <CardContent>
                 <div className="bg-muted/50 rounded-lg p-4">
                   <Mermaid chart={contextChart} className="w-full" />
+                </div>
+                <div className="flex justify-between items-center mt-4">
+                  <Button 
+                    onClick={navigatePrevious}
+                    variant="outline" 
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    Back to Capability Map
+                  </Button>
+                  <Button 
+                    onClick={navigateNext}
+                    variant="outline" 
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    View Data Architecture
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -241,6 +294,26 @@ flowchart TB
                 <div className="bg-muted/50 rounded-lg p-4">
                   <Mermaid chart={dataChart} className="w-full" />
                 </div>
+                <div className="flex justify-between items-center mt-4">
+                  <Button 
+                    onClick={navigatePrevious}
+                    variant="outline" 
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    Back to Context
+                  </Button>
+                  <Button 
+                    onClick={navigateNext}
+                    variant="outline" 
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    View Deployment
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -259,6 +332,20 @@ flowchart TB
               <CardContent>
                 <div className="bg-muted/50 rounded-lg p-4">
                   <Mermaid chart={deploymentChart} className="w-full" />
+                </div>
+                <div className="flex justify-between items-center mt-4">
+                  <Button 
+                    onClick={navigatePrevious}
+                    variant="outline" 
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    Back to Data Architecture
+                  </Button>
+                  <div className="text-sm text-muted-foreground">
+                    Cloud deployment patterns for enterprise scalability
+                  </div>
                 </div>
               </CardContent>
             </Card>

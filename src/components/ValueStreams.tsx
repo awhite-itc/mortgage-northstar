@@ -64,7 +64,7 @@ const ValueStreams = () => {
   };
 
   return (
-    <section id="overview" className="py-20">
+    <section id="value-streams" className="py-20">
       <div className="container">
         <div className="max-w-2xl mb-16">
           <h2 className="text-3xl font-bold mb-4">Value Streams</h2>

@@ -3,12 +3,39 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 
+const scrollToSection = (sectionId: string) => {
+  const element = document.getElementById(sectionId);
+  if (element) {
+    element.scrollIntoView({ behavior: 'smooth' });
+  }
+};
+
 const Hero = () => {
   const stats = [
-    { icon: Building2, label: "Value Streams", value: "6" },
-    { icon: Database, label: "Core Systems", value: "15+" },
-    { icon: Shield, label: "Security Layers", value: "Multi" },
-    { icon: Zap, label: "Integration Points", value: "50+" },
+    { 
+      icon: Building2, 
+      label: "Value Streams", 
+      value: "6", 
+      action: () => scrollToSection("value-streams")
+    },
+    { 
+      icon: Database, 
+      label: "Core Systems", 
+      value: "15+", 
+      action: () => scrollToSection("architecture")
+    },
+    { 
+      icon: Shield, 
+      label: "Security Layers", 
+      value: "Multi", 
+      action: () => scrollToSection("security")
+    },
+    { 
+      icon: Zap, 
+      label: "Integration Points", 
+      value: "50+", 
+      action: () => scrollToSection("architecture")
+    },
   ];
 
   return (
@@ -39,14 +66,23 @@ const Hero = () => {
                 <Link to="/lending-processes">Explore Lending Processes</Link>
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
-            <Button variant="outline" size="lg" className="transition-all duration-300 hover:shadow-card">
+            <Button 
+              variant="outline" 
+              size="lg" 
+              className="transition-all duration-300 hover:shadow-card"
+              onClick={() => scrollToSection("architecture")}
+            >
               View Diagrams
             </Button>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16">
             {stats.map((stat, index) => (
-              <Card key={index} className="bg-card/50 backdrop-blur border-border/50 hover:shadow-card transition-all duration-300">
+              <Card 
+                key={index} 
+                className="bg-card/50 backdrop-blur border-border/50 hover:shadow-card transition-all duration-300 cursor-pointer"
+                onClick={stat.action}
+              >
                 <CardContent className="p-6 text-center">
                   <stat.icon className="h-8 w-8 text-primary mx-auto mb-3" />
                   <div className="text-2xl font-bold text-foreground">{stat.value}</div>
