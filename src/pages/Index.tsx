@@ -8,16 +8,20 @@ import UnderwritingDeepDive from "@/components/UnderwritingDeepDive";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="bg-background">
       <Header />
-      <main>
+      <div id="hero">
         <Hero />
-        <ValueStreams />
-        <ArchitectureDiagrams />
+      </div>
+      <ValueStreams />
+      <ArchitectureDiagrams />
+      <div id="underwriting">
         <UnderwritingDeepDive />
-        <SecurityCompliance />
+      </div>
+      <SecurityCompliance />
+      <div id="roadmap">
         <RoadmapPrinciples />
-      </main>
+      </div>
     </div>
   );
 };

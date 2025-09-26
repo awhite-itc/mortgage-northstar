@@ -142,7 +142,7 @@ flowchart TB
 `;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="bg-background">
       <Header />
       <main className="pt-20">
         {/* Hero Section */}
