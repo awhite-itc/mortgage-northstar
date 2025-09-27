@@ -3,11 +3,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Mermaid } from "@/components/ui/mermaid";
-import { ArrowRight, ArrowLeft } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, ArrowLeft, Download, Share2, Check } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 const ArchitectureDiagrams = () => {
   const [activeTab, setActiveTab] = useState("capability");
+  const [shareText, setShareText] = useState("Share Link");
+  const { toast } = useToast();
   
   const tabOrder = ["capability", "context", "data", "deployment"];
   const currentIndex = tabOrder.indexOf(activeTab);
@@ -21,6 +24,97 @@ const ArchitectureDiagrams = () => {
   const navigatePrevious = () => {
     if (currentIndex > 0) {
       setActiveTab(tabOrder[currentIndex - 1]);
+    }
+  };
+
+  // Update URL when tab changes
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('diagram', activeTab);
+    window.history.replaceState({}, '', url);
+  }, [activeTab]);
+
+  // Read diagram from URL on mount
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const diagramParam = urlParams.get('diagram');
+    if (diagramParam && tabOrder.includes(diagramParam)) {
+      setActiveTab(diagramParam);
+    }
+  }, []);
+
+  const exportDiagram = async () => {
+    try {
+      const diagramElement = document.querySelector(`[data-diagram="${activeTab}"] svg`);
+      if (!diagramElement) {
+        toast({
+          title: "Export Failed",
+          description: "Could not find diagram to export. Please try again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Create a temporary canvas to capture the SVG
+      const svgData = new XMLSerializer().serializeToString(diagramElement);
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      
+      img.onload = () => {
+        canvas.width = img.width || 800;
+        canvas.height = img.height || 600;
+        ctx?.drawImage(img, 0, 0);
+        
+        // Download the image
+        const link = document.createElement('a');
+        link.download = `architecture-${activeTab}-diagram.png`;
+        link.href = canvas.toDataURL();
+        link.click();
+        
+        toast({
+          title: "Diagram Exported",
+          description: `Successfully exported ${activeTab} diagram as PNG.`,
+        });
+      };
+      
+      img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
+    } catch (error) {
+      toast({
+        title: "Export Failed", 
+        description: "An error occurred while exporting the diagram.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const shareLink = async () => {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('diagram', activeTab);
+      const shareUrl = url.toString();
+      
+      if (navigator.share) {
+        await navigator.share({
+          title: `Architecture Diagram - ${activeTab}`,
+          url: shareUrl,
+        });
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        setShareText("Copied!");
+        setTimeout(() => setShareText("Share Link"), 2000);
+        
+        toast({
+          title: "Link Copied",
+          description: "Diagram link copied to clipboard.",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Share Failed",
+        description: "Could not share the diagram link.",
+        variant: "destructive",
+      });
     }
   };
   const capabilityMapChart = `
@@ -210,16 +304,34 @@ flowchart TB
           <TabsContent value="capability" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Badge variant="outline">C1</Badge>
-                  Capability Map
-                </CardTitle>
-                <CardDescription>
-                  Business to application alignment showing build/buy decisions and system relationships.
-                </CardDescription>
+                <div className="flex justify-between items-start">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Badge variant="outline">C1</Badge>
+                      Capability Map
+                    </CardTitle>
+                    <CardDescription>
+                      Business to application alignment showing build/buy decisions and system relationships.
+                    </CardDescription>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button onClick={exportDiagram} variant="outline" size="sm">
+                      <Download className="h-4 w-4 mr-1" />
+                      Export
+                    </Button>
+                    <Button onClick={shareLink} variant="outline" size="sm">
+                      {shareText === "Copied!" ? (
+                        <Check className="h-4 w-4 mr-1" />
+                      ) : (
+                        <Share2 className="h-4 w-4 mr-1" />
+                      )}
+                      {shareText}
+                    </Button>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
-                <div className="bg-muted/50 rounded-lg p-4">
+                <div className="bg-muted/50 rounded-lg p-4" data-diagram="capability">
                   <Mermaid chart={capabilityMapChart} className="w-full" />
                 </div>
                 <div className="flex justify-between items-center mt-4">
@@ -243,16 +355,34 @@ flowchart TB
           <TabsContent value="context" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Badge variant="outline">C1</Badge>
-                  Enterprise Context
-                </CardTitle>
-                <CardDescription>
-                  External parties and top-level system interactions.
-                </CardDescription>
+                <div className="flex justify-between items-start">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Badge variant="outline">C1</Badge>
+                      Enterprise Context
+                    </CardTitle>
+                    <CardDescription>
+                      External parties and top-level system interactions.
+                    </CardDescription>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button onClick={exportDiagram} variant="outline" size="sm">
+                      <Download className="h-4 w-4 mr-1" />
+                      Export
+                    </Button>
+                    <Button onClick={shareLink} variant="outline" size="sm">
+                      {shareText === "Copied!" ? (
+                        <Check className="h-4 w-4 mr-1" />
+                      ) : (
+                        <Share2 className="h-4 w-4 mr-1" />
+                      )}
+                      {shareText}
+                    </Button>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
-                <div className="bg-muted/50 rounded-lg p-4">
+                <div className="bg-muted/50 rounded-lg p-4" data-diagram="context">
                   <Mermaid chart={contextChart} className="w-full" />
                 </div>
                 <div className="flex justify-between items-center mt-4">
@@ -282,16 +412,34 @@ flowchart TB
           <TabsContent value="data" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Badge variant="outline">Data</Badge>
-                  Data Reference Architecture
-                </CardTitle>
-                <CardDescription>
-                  Data domains, lakehouse architecture, and governance patterns.
-                </CardDescription>
+                <div className="flex justify-between items-start">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Badge variant="outline">Data</Badge>
+                      Data Reference Architecture
+                    </CardTitle>
+                    <CardDescription>
+                      Data domains, lakehouse architecture, and governance patterns.
+                    </CardDescription>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button onClick={exportDiagram} variant="outline" size="sm">
+                      <Download className="h-4 w-4 mr-1" />
+                      Export
+                    </Button>
+                    <Button onClick={shareLink} variant="outline" size="sm">
+                      {shareText === "Copied!" ? (
+                        <Check className="h-4 w-4 mr-1" />
+                      ) : (
+                        <Share2 className="h-4 w-4 mr-1" />
+                      )}
+                      {shareText}
+                    </Button>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
-                <div className="bg-muted/50 rounded-lg p-4">
+                <div className="bg-muted/50 rounded-lg p-4" data-diagram="data">
                   <Mermaid chart={dataChart} className="w-full" />
                 </div>
                 <div className="flex justify-between items-center mt-4">
@@ -321,16 +469,34 @@ flowchart TB
           <TabsContent value="deployment" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Badge variant="outline">Cloud</Badge>
-                  Reference Deployment Topology
-                </CardTitle>
-                <CardDescription>
-                  Cloud-native deployment patterns adaptable for AWS/Azure/GCP.
-                </CardDescription>
+                <div className="flex justify-between items-start">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Badge variant="outline">Cloud</Badge>
+                      Reference Deployment Topology
+                    </CardTitle>
+                    <CardDescription>
+                      Cloud-native deployment patterns adaptable for AWS/Azure/GCP.
+                    </CardDescription>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button onClick={exportDiagram} variant="outline" size="sm">
+                      <Download className="h-4 w-4 mr-1" />
+                      Export
+                    </Button>
+                    <Button onClick={shareLink} variant="outline" size="sm">
+                      {shareText === "Copied!" ? (
+                        <Check className="h-4 w-4 mr-1" />
+                      ) : (
+                        <Share2 className="h-4 w-4 mr-1" />
+                      )}
+                      {shareText}
+                    </Button>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
-                <div className="bg-muted/50 rounded-lg p-4">
+                <div className="bg-muted/50 rounded-lg p-4" data-diagram="deployment">
                   <Mermaid chart={deploymentChart} className="w-full" />
                 </div>
                 <div className="flex justify-between items-center mt-4">
