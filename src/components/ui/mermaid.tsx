@@ -14,22 +14,23 @@ export const Mermaid = ({ chart, className = '' }: MermaidProps) => {
       startOnLoad: true,
       theme: 'base',
       themeVariables: {
-        background: '#1a1f2e',
+        background: '#ffffff',
         primaryColor: '#3b82f6',
-        primaryTextColor: '#ffffff',
+        primaryTextColor: '#1f2937',
         primaryBorderColor: '#374151',
         lineColor: '#6b7280',
-        secondaryColor: '#374151',
-        tertiaryColor: '#1f2937',
+        secondaryColor: '#f3f4f6',
+        tertiaryColor: '#ffffff',
         fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-        fontSize: '16px',
-        darkMode: true,
+        fontSize: '22px',
+        darkMode: false,
       },
       flowchart: {
         useMaxWidth: true,
         htmlLabels: true,
-        nodeSpacing: 50,
-        rankSpacing: 50,
+        nodeSpacing: 60,
+        rankSpacing: 60,
+        padding: 20,
       },
       securityLevel: 'loose',
       fontFamily: 'ui-sans-serif, system-ui, sans-serif',
@@ -53,5 +54,5 @@ export const Mermaid = ({ chart, className = '' }: MermaidProps) => {
     }
   }, [chart]);
 
-  return <div ref={ref} className={`mermaid-container ${className}`} style={{fontSize: '14px', lineHeight: '1.4'}} />;
+  return <div ref={ref} className={`mermaid-container ${className}`} />;
 };

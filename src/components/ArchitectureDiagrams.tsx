@@ -57,11 +57,11 @@ const ArchitectureDiagrams = () => {
 
       // Get actual SVG dimensions
       const svgRect = diagramElement.getBoundingClientRect();
-      const svgWidth = svgRect.width || 800;
-      const svgHeight = svgRect.height || 600;
+      const svgWidth = svgRect.width || 1200;
+      const svgHeight = svgRect.height || 800;
 
-      // Scale for high-DPI displays
-      const scale = window.devicePixelRatio || 2;
+      // Use much higher scale for export readability  
+      const scale = 4;
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       
@@ -74,21 +74,29 @@ const ArchitectureDiagrams = () => {
         return;
       }
 
-      // Set canvas size with scaling
+      // Set canvas size with high scaling for text clarity
       canvas.width = svgWidth * scale;
       canvas.height = svgHeight * scale;
       canvas.style.width = `${svgWidth}px`;
       canvas.style.height = `${svgHeight}px`;
 
-      // Scale the context
+      // Scale the context and improve text rendering
       ctx.scale(scale, scale);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
+      ctx.imageSmoothingEnabled = false; // Keep text crisp
 
-      // Clone SVG and set explicit dimensions
+      // Clone SVG and enhance for export
       const clonedSvg = diagramElement.cloneNode(true) as SVGElement;
-      clonedSvg.setAttribute('width', svgWidth.toString());
-      clonedSvg.setAttribute('height', svgHeight.toString());
+      clonedSvg.setAttribute('width', (svgWidth * scale).toString());
+      clonedSvg.setAttribute('height', (svgHeight * scale).toString());
+      
+      // Enhance text elements for export
+      const textElements = clonedSvg.querySelectorAll('text, tspan');
+      textElements.forEach(el => {
+        const current = el.getAttribute('font-size') || '22';
+        const newSize = Math.max(parseInt(current) * 1.5, 28);
+        el.setAttribute('font-size', newSize.toString());
+        el.setAttribute('font-weight', '600');
+      });
       
       const svgData = new XMLSerializer().serializeToString(clonedSvg);
       const img = new Image();
@@ -98,7 +106,7 @@ const ArchitectureDiagrams = () => {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, svgWidth, svgHeight);
         
-        // Draw the SVG
+        // Draw the enhanced SVG
         ctx.drawImage(img, 0, 0, svgWidth, svgHeight);
         
         // Download the high-quality image
@@ -109,7 +117,7 @@ const ArchitectureDiagrams = () => {
         
         toast({
           title: "Diagram Exported",
-          description: `Successfully exported ${activeTab} diagram as high-quality PNG.`,
+          description: `Successfully exported ${activeTab} diagram with enhanced readability.`,
         });
       };
 
