@@ -45,7 +45,7 @@ const ArchitectureDiagrams = () => {
 
   const exportDiagram = async () => {
     try {
-      const diagramElement = document.querySelector(`[data-diagram="${activeTab}"] svg`);
+      const diagramElement = document.querySelector(`[data-diagram="${activeTab}"] svg`) as SVGElement;
       if (!diagramElement) {
         toast({
           title: "Export Failed",
@@ -55,30 +55,73 @@ const ArchitectureDiagrams = () => {
         return;
       }
 
-      // Create a temporary canvas to capture the SVG
-      const svgData = new XMLSerializer().serializeToString(diagramElement);
+      // Get actual SVG dimensions
+      const svgRect = diagramElement.getBoundingClientRect();
+      const svgWidth = svgRect.width || 800;
+      const svgHeight = svgRect.height || 600;
+
+      // Scale for high-DPI displays
+      const scale = window.devicePixelRatio || 2;
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
+      
+      if (!ctx) {
+        toast({
+          title: "Export Failed",
+          description: "Could not create canvas context.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Set canvas size with scaling
+      canvas.width = svgWidth * scale;
+      canvas.height = svgHeight * scale;
+      canvas.style.width = `${svgWidth}px`;
+      canvas.style.height = `${svgHeight}px`;
+
+      // Scale the context
+      ctx.scale(scale, scale);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      // Clone SVG and set explicit dimensions
+      const clonedSvg = diagramElement.cloneNode(true) as SVGElement;
+      clonedSvg.setAttribute('width', svgWidth.toString());
+      clonedSvg.setAttribute('height', svgHeight.toString());
+      
+      const svgData = new XMLSerializer().serializeToString(clonedSvg);
       const img = new Image();
       
       img.onload = () => {
-        canvas.width = img.width || 800;
-        canvas.height = img.height || 600;
-        ctx?.drawImage(img, 0, 0);
+        // Fill white background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, svgWidth, svgHeight);
         
-        // Download the image
+        // Draw the SVG
+        ctx.drawImage(img, 0, 0, svgWidth, svgHeight);
+        
+        // Download the high-quality image
         const link = document.createElement('a');
         link.download = `architecture-${activeTab}-diagram.png`;
-        link.href = canvas.toDataURL();
+        link.href = canvas.toDataURL('image/png', 1.0);
         link.click();
         
         toast({
           title: "Diagram Exported",
-          description: `Successfully exported ${activeTab} diagram as PNG.`,
+          description: `Successfully exported ${activeTab} diagram as high-quality PNG.`,
+        });
+      };
+
+      img.onerror = () => {
+        toast({
+          title: "Export Failed",
+          description: "Failed to load SVG for export.",
+          variant: "destructive",
         });
       };
       
-      img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
+      img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
     } catch (error) {
       toast({
         title: "Export Failed", 
