@@ -6,6 +6,7 @@ import {
   Shield, 
   Map, 
   GitBranch,
+  Settings,
   ChevronRight
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
@@ -75,6 +76,12 @@ const pages = [
     url: "/lending-processes", 
     icon: GitBranch,
     description: "Detailed workflow diagrams" 
+  },
+  { 
+    title: "Servicing Processes", 
+    url: "/servicing-processes", 
+    icon: Settings,
+    description: "Payment & delinquency flows" 
   },
 ];
 
