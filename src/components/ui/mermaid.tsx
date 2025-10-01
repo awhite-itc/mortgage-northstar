@@ -10,20 +10,45 @@ export const Mermaid = ({ chart, className = '' }: MermaidProps) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Detect dark mode
+    const isDarkMode = document.documentElement.classList.contains('dark');
+    
     mermaid.initialize({
       startOnLoad: true,
       theme: 'base',
       themeVariables: {
-        background: '#ffffff',
-        primaryColor: '#3b82f6',
-        primaryTextColor: '#1f2937',
-        primaryBorderColor: '#374151',
-        lineColor: '#6b7280',
-        secondaryColor: '#f3f4f6',
-        tertiaryColor: '#ffffff',
+        // Use high contrast colors for both modes
+        background: isDarkMode ? '#1f2937' : '#ffffff',
+        primaryColor: isDarkMode ? '#3b82f6' : '#60a5fa',
+        primaryTextColor: isDarkMode ? '#f9fafb' : '#111827',
+        primaryBorderColor: isDarkMode ? '#60a5fa' : '#3b82f6',
+        lineColor: isDarkMode ? '#9ca3af' : '#6b7280',
+        secondaryColor: isDarkMode ? '#374151' : '#e5e7eb',
+        tertiaryColor: isDarkMode ? '#1f2937' : '#ffffff',
+        // Ensure text is always visible
+        textColor: isDarkMode ? '#f9fafb' : '#111827',
+        mainBkg: isDarkMode ? '#374151' : '#f3f4f6',
+        secondBkg: isDarkMode ? '#4b5563' : '#e5e7eb',
+        // Actor/participant boxes in sequence diagrams
+        actorBkg: isDarkMode ? '#374151' : '#f3f4f6',
+        actorBorder: isDarkMode ? '#60a5fa' : '#3b82f6',
+        actorTextColor: isDarkMode ? '#f9fafb' : '#111827',
+        actorLineColor: isDarkMode ? '#9ca3af' : '#6b7280',
+        // Sequence diagram specific
+        signalColor: isDarkMode ? '#f9fafb' : '#111827',
+        signalTextColor: isDarkMode ? '#f9fafb' : '#111827',
+        labelBoxBkgColor: isDarkMode ? '#374151' : '#f3f4f6',
+        labelBoxBorderColor: isDarkMode ? '#60a5fa' : '#3b82f6',
+        labelTextColor: isDarkMode ? '#f9fafb' : '#111827',
+        // Flowchart specific
+        nodeBorder: isDarkMode ? '#60a5fa' : '#3b82f6',
+        clusterBkg: isDarkMode ? '#1f2937' : '#f9fafb',
+        clusterBorder: isDarkMode ? '#60a5fa' : '#3b82f6',
+        defaultLinkColor: isDarkMode ? '#9ca3af' : '#6b7280',
+        // Font settings
         fontFamily: 'ui-sans-serif, system-ui, sans-serif',
         fontSize: '22px',
-        darkMode: false,
+        darkMode: isDarkMode,
       },
       flowchart: {
         useMaxWidth: true,
@@ -31,6 +56,14 @@ export const Mermaid = ({ chart, className = '' }: MermaidProps) => {
         nodeSpacing: 60,
         rankSpacing: 60,
         padding: 20,
+      },
+      sequence: {
+        useMaxWidth: true,
+        actorMargin: 80,
+        boxMargin: 10,
+        boxTextMargin: 5,
+        noteMargin: 10,
+        messageMargin: 40,
       },
       securityLevel: 'loose',
       fontFamily: 'ui-sans-serif, system-ui, sans-serif',
