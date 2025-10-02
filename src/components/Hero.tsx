@@ -62,10 +62,18 @@ const Hero = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-gradient-primary hover:shadow-elegant transition-all duration-300">
-                <Link to="/lending-processes">Explore Lending Processes</Link>
+            <Link to="/lending-processes">
+              <Button size="lg" className="bg-gradient-primary hover:shadow-elegant transition-all duration-300 w-full sm:w-auto">
+                Explore Lending Processes
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
+            </Link>
+            <Link to="/servicing-processes">
+              <Button size="lg" className="bg-gradient-primary hover:shadow-elegant transition-all duration-300 w-full sm:w-auto">
+                Explore Servicing Processes
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
             <Button 
               variant="outline" 
               size="lg" 
